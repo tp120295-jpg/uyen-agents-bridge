@@ -1,6 +1,8 @@
 name = "uyen-agents-bridge"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
 
 # Secrets (set with `npx wrangler secret put <NAME>`, never commit them):
 #   TRELLO_KEY, TRELLO_TOKEN, TRELLO_BOARD_ID, BRIDGE_SECRET
