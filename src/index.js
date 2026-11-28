@@ -110,7 +110,17 @@ export class Trello {
     return res.json();
   }
 
+  // Accept either the 24-char board id or the short link from the board URL.
+  async board() {
+    if (!/^[0-9a-f]{24}$/.test(this.boardId)) {
+      const b = await this.call("GET", `/boards/${this.boardId}`, { fields: "id" });
+      this.boardId = b.id;
+    }
+    return this.boardId;
+  }
+
   async lists() {
+    await this.board();
     if (!this._lists) this._lists = await this.call("GET", `/boards/${this.boardId}/lists`, { fields: "id,name" });
     return this._lists;
   }
@@ -133,6 +143,7 @@ export class Trello {
   }
 
   async labelId(name) {
+    await this.board();
     if (!this._labels) this._labels = await this.call("GET", `/boards/${this.boardId}/labels`, { fields: "id,name", limit: 1000 });
     const found = this._labels.find((l) => l.name === name);
     if (found) return found.id;

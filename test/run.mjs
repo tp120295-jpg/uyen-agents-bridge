@@ -3,18 +3,21 @@ import worker from "../src/index.js";
 import assert from "node:assert/strict";
 
 const db = { lists: [{ id: "L1", name: "Chưa làm" }, { id: "L2", name: "Đang làm" }], labels: [], cards: [], comments: {} };
+const BID = "6b0a94a79fa738c53169a8a1";
 let n = 0;
 const json = (x) => new Response(JSON.stringify(x), { status: 200 });
 globalThis.fetch = async function (u, opt) {
   if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
   const url = new URL(u); const p = url.pathname.replace("/1", ""); const q = Object.fromEntries(url.searchParams); const m = opt.method;
   assert.equal(q.key, "k"); assert.equal(q.token, "t");
-  if (m === "GET" && p === "/boards/B/lists") return json(db.lists);
+  if (m === "GET" && p === "/boards/sBDUXwk1") return json({ id: BID });
+  if (q.idBoard && q.idBoard !== BID) return new Response("invalid id", { status: 400 });
+  if (m === "GET" && p === `/boards/${BID}/lists`) return json(db.lists);
   if (m === "POST" && p === "/lists") { const l = { id: "L" + ++n + "x", name: q.name }; db.lists.push(l); return json(l); }
-  if (m === "GET" && p === "/boards/B/labels") return json(db.labels);
+  if (m === "GET" && p === `/boards/${BID}/labels`) return json(db.labels);
   if (m === "POST" && p === "/labels") { const l = { id: "lab" + ++n, name: q.name }; db.labels.push(l); return json(l); }
   if (m === "POST" && p === "/cards") { const c = { id: "C" + ++n, name: q.name, desc: q.desc, idList: q.idList, labels: q.idLabels.split(",").map((id) => db.labels.find((l) => l.id === id)), shortUrl: "https://trello.com/c/x" }; db.cards.push(c); return json(c); }
-  if (m === "GET" && p === "/boards/B/cards") return json(db.cards);
+  if (m === "GET" && p === `/boards/${BID}/cards`) return json(db.cards);
   let mm;
   if ((mm = p.match(/^\/cards\/(\w+)$/))) {
     const c = db.cards.find((x) => x.id === mm[1]);
@@ -25,7 +28,7 @@ globalThis.fetch = async function (u, opt) {
   throw new Error("unexpected " + m + " " + p);
 };
 
-const env = { TRELLO_KEY: "k", TRELLO_TOKEN: "t", TRELLO_BOARD_ID: "B", BRIDGE_SECRET: "s3cret" };
+const env = { TRELLO_KEY: "k", TRELLO_TOKEN: "t", TRELLO_BOARD_ID: "sBDUXwk1", BRIDGE_SECRET: "s3cret" };
 let id = 0;
 async function rpc(method, params, path = "/mcp/s3cret") {
   const res = await worker.fetch(new Request("https://x" + path, { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params }) }), env);

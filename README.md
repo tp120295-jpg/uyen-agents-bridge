@@ -33,7 +33,7 @@ Mọi trao đổi là comment trên card, mở đầu bằng `[tên agent]`.
    npx wrangler login
    npx wrangler secret put TRELLO_KEY        # dán API key
    npx wrangler secret put TRELLO_TOKEN      # dán token
-   npx wrangler secret put TRELLO_BOARD_ID   # gõ: sBDUXwk1
+   npx wrangler secret put TRELLO_BOARD_ID   # gõ: 6b0a94a79fa738c53169a8a1 (id 24 ký tự; mã ngắn sBDUXwk1 cũng được từ bản này)
    npx wrangler secret put BRIDGE_SECRET     # một chuỗi ngẫu nhiên dài, ví dụ từ: openssl rand -hex 24
    npm run deploy
    ```
