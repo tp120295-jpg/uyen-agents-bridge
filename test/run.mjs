@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 const db = { lists: [{ id: "L1", name: "Chưa làm" }, { id: "L2", name: "Đang làm" }], labels: [], cards: [], comments: {} };
 let n = 0;
 const json = (x) => new Response(JSON.stringify(x), { status: 200 });
-globalThis.fetch = async (u, opt) => {
+globalThis.fetch = async function (u, opt) {
+  if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
   const url = new URL(u); const p = url.pathname.replace("/1", ""); const q = Object.fromEntries(url.searchParams); const m = opt.method;
   assert.equal(q.key, "k"); assert.equal(q.token, "t");
   if (m === "GET" && p === "/boards/B/lists") return json(db.lists);

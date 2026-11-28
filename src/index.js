@@ -84,11 +84,13 @@ export const TOOLS = [
 // ---------- Trello client ----------
 
 export class Trello {
-  constructor(env, fetchImpl = fetch) {
+  constructor(env, fetchImpl) {
     this.key = env.TRELLO_KEY;
     this.token = env.TRELLO_TOKEN;
     this.boardId = env.TRELLO_BOARD_ID;
-    this.fetch = fetchImpl;
+    // Wrap fetch: calling the global fetch as a method of another object throws
+    // "Illegal invocation" on Cloudflare Workers.
+    this.http = (...a) => (fetchImpl || globalThis.fetch)(...a);
     this._lists = null;
     this._labels = null;
   }
@@ -100,7 +102,7 @@ export class Trello {
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
     }
-    const res = await this.fetch(url.toString(), { method, headers: { Accept: "application/json" } });
+    const res = await this.http(url.toString(), { method, headers: { Accept: "application/json" } });
     if (!res.ok) {
       const body = await res.text();
       throw new Error(`Trello ${method} ${path} lỗi ${res.status}: ${body.slice(0, 200)}`);
